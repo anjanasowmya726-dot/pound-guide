@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pond Guide – Fish and Prawn Farming Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4f2;--card:#fff;--ink:#12302f;--mute:#4f6b69;--line:#cfe0dc;--water:#0e5c5a;--water2:#d9efe9;--amber:#b87a00;--amber2:#fff1cc;--bad:#b3321f;--bad2:#fde3de;--ok:#1d7a46;--ok2:#dcf3e4;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1d1c;--card:#112b2a;--ink:#e4f3ef;--mute:#9cbdb8;--line:#25433f;--water:#5fd0c6;--water2:#13403d;--amber:#f0b94a;--amber2:#3b3012;--bad:#ff8f7d;--bad2:#43201b;--ok:#6fd89a;--ok2:#163a27}}
+:root[data-theme="dark"]{--bg:#0b1d1c;--card:#112b2a;--ink:#e4f3ef;--mute:#9cbdb8;--line:#25433f;--water:#5fd0c6;--water2:#13403d;--amber:#f0b94a;--amber2:#3b3012;--bad:#ff8f7d;--bad2:#43201b;--ok:#6fd89a;--ok2:#163a27}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,Arial,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Trebuchet MS",sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header{background:var(--water);color:#fff;padding:28px 0 56px;background-image:repeating-radial-gradient(circle at 85% 120%,rgba(255,255,255,.08) 0 2px,transparent 2px 26px)}
+header h1{font-size:clamp(30px,6vw,52px);font-weight:800;max-width:14em}
+header p{max-width:36em;margin:12px 0 0;color:#d6f1ec}
+main{margin-top:-34px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:820px){.grid{grid-template-columns:380px 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--water);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:22px;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 8px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.big div{background:var(--water2);border-radius:10px;padding:12px}
+.big b{display:block;font:800 26px "Bricolage Grotesque",sans-serif;color:var(--water)}
+.big span{font-size:13px;color:var(--mute)}
+.big .feed{background:var(--amber2)}.big .feed b{color:var(--amber)}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.ok{background:var(--ok2);color:var(--ok)}.warn{background:var(--amber2);color:var(--amber)}.bad{background:var(--bad2);color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.note{background:var(--amber2);border-radius:8px;padding:10px 12px;font-size:14px;margin:8px 0}
+.health{border-radius:10px;padding:12px;margin-top:10px}
+.health.ok{background:var(--ok2)}.health.warn{background:var(--amber2)}.health.bad{background:var(--bad2)}
+.health,.health *{color:var(--ink)}
+section{margin-top:24px}
+footer{padding:28px 0;color:var(--mute);font-size:13px}
+button{font:600 15px "Public Sans",sans-serif;padding:10px 14px;border:0;border-radius:8px;background:var(--water);color:var(--bg);cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Pond Guide for fish and prawn farmers</h1>
+<p>Enter your pond size and today’s water readings. Get seed quantity, daily feed, a water quality check and a growth health check.</p>
+</div></header>
+
+<main class="wrap">
+<div class="grid">
+<div class="card">
+<h2>Your pond</h2>
+<p class="sub">Fields marked optional can be left empty.</p>
+<label for="sp">Species</label>
+<select id="sp"></select>
+<div class="row">
+<div><label for="area">Pond area <small>(sq.m)</small></label><input id="area" type="number" min="1" value="1000" inputmode="decimal"></div>
+<div><label for="surv">Expected survival <small>(%)</small></label><input id="surv" type="number" min="10" max="100" value="80" inputmode="decimal"></div>
+</div>
+<div class="row">
+<div><label for="doc">Days of culture</label><input id="doc" type="number" min="1" value="45" inputmode="numeric"></div>
+<div><label for="abw">Average weight <small>(grams)</small></label><input id="abw" type="number" min="0.01" step="any" value="5" inputmode="decimal"></div>
+</div>
+<label for="seed">Seed actually stocked <small>(optional, number)</small></label>
+<input id="seed" type="number" min="0" placeholder="Leave empty to use the recommended amount" inputmode="numeric">
+<h3 style="margin-top:18px;font-size:18px">Today’s water readings</h3>
+<div class="row">
+<div><label for="t">Temperature <small>(°C)</small></label><input id="t" type="number" step="any" value="29" inputmode="decimal"></div>
+<div><label for="ph">pH</label><input id="ph" type="number" step="any" value="7.8" inputmode="decimal"></div>
+<div><label for="dox">Dissolved oxygen <small>(mg/L)</small></label><input id="dox" type="number" step="any" value="5" inputmode="decimal"></div>
+<div><label for="sal">Salinity <small>(ppt)</small></label><input id="sal" type="number" step="any" value="15" inputmode="decimal"></div>
+</div>
+</div>
+
+<div>
+<div class="card" aria-live="polite">
+<h2>Seed and feed</h2>
+<p class="sub" id="seedNote"></p>
+<div class="big" id="big"></div>
+<div id="adjust"></div>
+</div>
+<div class="card" style="margin-top:16px" aria-live="polite">
+<h2>Water quality check</h2>
+<div class="scroll"><table id="water"></table></div>
+</div>
+<div class="card" style="margin-top:16px" aria-live="polite">
+<h2>Growth health check</h2>
+<p class="sub">Compares your average weight with a typical good-growth pond of the same age.</p>
+<div id="health"></div>
+</div>
+</div>
+</div>
+
+<section class="card">
+<h2>Ideal conditions by species</h2>
+<div class="scroll"><table id="ref"></table></div>
+</section>
+<section class="card">
+<h2>Feed rate by body weight</h2>
+<p class="sub">Daily feed as a share of the total weight of animals in the pond.</p>
+<div class="scroll"><table id="feedref"></table></div>
+</section>
+<footer>These are general guideline values for pond culture in India. Local conditions, feed brand and pond type change the numbers. Check with your local fisheries officer or aqua extension centre before big decisions. Reduce feed when animals stop eating, after heavy rain or when water turns bad.</footer>
+</main>
+
+<script>
+var S={
+vannamei:{n:"Vannamei shrimp",d:[30,60,40],t:[26,32],ph:[7.5,8.5],o:5,s:[10,25],h:25,c:120,k:"shrimp",p:"35–40%"},
+tiger:{n:"Black tiger shrimp",d:[6,15,10],t:[26,32],ph:[7.5,8.5],o:4,s:[10,25],h:30,c:130,k:"shrimp",p:"38–42%"},
+prawn:{n:"Freshwater prawn (scampi)",d:[4,8,5],t:[28,31],ph:[7,8.5],o:4,s:[0,3],h:50,c:150,k:"prawn",p:"30–35%"},
+tilapia:{n:"Tilapia",d:[3,5,4],t:[25,32],ph:[6.5,8.5],o:4,s:[0,10],h:500,c:180,k:"fish",p:"28–32%"},
+rohu:{n:"Rohu and Catla (carp)",d:[0.5,1.5,0.8],t:[25,32],ph:[7,8.5],o:5,s:[0,2],h:1000,c:300,k:"fish",p:"25–30%"},
+pangasius:{n:"Pangasius",d:[2,3,2.5],t:[26,32],ph:[6.5,8.5],o:4,s:[0,3],h:1000,c:180,k:"fish",p:"28–32%"}
+};
+var F={fish:[[10,8],[50,5],[200,3.5],[500,2.5],[1e9,1.8]],shrimp:[[1,10],[3,8],[10,5],[20,3.5],[1e9,2.5]],prawn:[[5,6],[20,4],[50,3],[1e9,2]]};
+var $=function(i){return document.getElementById(i)};
+var fmt=function(x,d){return Number(x).toLocaleString("en-IN",{maximumFractionDigits:d||0})};
+var sp=$("sp");
+Object.keys(S).forEach(function(k){var o=document.createElement("option");o.value=k;o.textContent=S[k].n;sp.appendChild(o)});
+
+function pct(kind,w){var a=F[kind];for(var i=0;i<a.length;i++){if(w<=a[i][0])return a[i][1]}return a[a.length-1][1]}
+function val(id){var v=$(id).value;return v===""?null:parseFloat(v)}
+function chip(c,t){return '<span class="chip '+c+'">'+t+'</span>'}
+
+function calc(){
+var s=S[sp.value],area=val("area")||0,surv=(val("surv")||0)/100,doc=val("doc")||0,w=val("abw")||0;
+var rec=Math.round(area*s.d[2]*1.1),min=Math.round(area*s.d[0]),max=Math.round(area*s.d[1]);
+var seed=val("seed");var used=(seed&&seed>0)?seed:rec;
+var live=used*surv,bio=live*w/1000;
+var p=pct(s.k,w),feed=bio*p/100,factor=1,msgs=[];
+var rows=[["Temperature",val("t"),s.t[0],s.t[1],2,"°C"],["pH",val("ph"),s.ph[0],s.ph[1],0.5,""],["Dissolved oxygen",val("dox"),s.o,99,1,"mg/L"],["Salinity",val("sal"),s.s[0],s.s[1],5,"ppt"]];
+var h='<tr><th>Reading</th><th>Yours</th><th>Ideal</th><th>Status</th></tr>';
+rows.forEach(function(r,i){
+ if(r[1]===null){return}
+ var v=r[1],lo=r[2],hi=r[3],tol=r[4],st="ok",tx="Good";
+ if(v<lo||v>hi){var off=v<lo?lo-v:v-hi;if(off<=tol){st="warn";tx=v<lo?"Slightly low":"Slightly high"}else{st="bad";tx=v<lo?"Too low":"Too high"}}
+ var ideal=hi===99?"above "+lo:lo+" to "+hi;
+ h+='<tr><td>'+r[0]+'</td><td>'+v+' '+r[5]+'</td><td>'+ideal+' '+r[5]+'</td><td>'+chip(st,tx)+'</td></tr>';
+ if(i===0){if(st==="bad"){factor*=0.5;msgs.push("Temperature is far outside the safe range: feed cut by half.")}else if(st==="warn"){factor*=0.75;msgs.push("Temperature is a little off: feed cut by a quarter.")}}
+ if(i===2){if(st==="bad"){factor*=0.5;msgs.push("Oxygen is low: feed cut by half. Run aerators and avoid feeding until it recovers.")}else if(st==="warn"){factor*=0.8;msgs.push("Oxygen is borderline: feed cut by one fifth. Add aeration, especially at night.")}}
+ if(i===1&&st==="bad")msgs.push("pH is out of range. Check with a test kit and ask your aqua adviser about lime or water exchange.");
+ if(i===3&&st!=="ok")msgs.push("Salinity does not suit this species. Check your water source.");
+});
+$("water").innerHTML=h;
+var adj=feed*factor,meals=w<5?4:(w<30?3:2);
+$("seedNote").textContent="Recommended stocking for "+s.n+": "+s.d[2]+" per sq.m (safe range "+s.d[0]+" to "+s.d[1]+"). Includes 10% extra for early losses.";
+var b='<div><b>'+fmt(rec)+'</b><span>seed to buy (recommended for '+fmt(area)+' sq.m)</span></div>'+
+'<div><b>'+fmt(min)+' to '+fmt(max)+'</b><span>safe seed range</span></div>'+
+'<div><b>'+fmt(bio,1)+' kg</b><span>estimated animals in pond now ('+fmt(live)+' alive)</span></div>'+
+'<div class="feed"><b>'+fmt(adj,1)+' kg</b><span>feed per day at '+p+'% of body weight</span></div>'+
+'<div class="feed"><b>'+meals+' meals</b><span>about '+fmt(adj/meals,2)+' kg each, with '+s.p+' protein feed</span></div>';
+$("big").innerHTML=b;
+var a="";if(seed&&seed>0){var dens=seed/area;if(dens>s.d[1])a+='<div class="note">Your stocking of '+fmt(dens,1)+' per sq.m is above the safe range. Expect more disease and oxygen risk. Increase aeration or reduce stock.</div>'}
+msgs.forEach(function(m){a+='<div class="note">'+m+'</div>'});
+$("adjust").innerHTML=a;
+var exp=s.h*Math.pow(Math.min(doc/s.c,1),1.4),ratio=exp>0?w/exp:0,hc,ht,adv;
+if(ratio>=0.9){hc="ok";ht="Growing well";adv="Keep feeding on schedule, check trays and keep water readings steady."}
+else if(ratio>=0.75){hc="warn";ht="Slightly slow growth";adv="Check feed quality and tray leftovers, oxygen at night, and pond bottom. Take a sample of 50 animals to confirm the average weight."}
+else{hc="bad";ht="Growth is poor";adv="Look for signs of disease (white spots, red or loose shell, floating or slow animals), low oxygen, bad feed or overstocking. Contact an aqua health lab or fisheries officer soon."}
+$("health").innerHTML='<div class="health '+hc+'"><b>'+ht+'</b> '+chip(hc,Math.round(ratio*100)+'% of expected')+'<p style="margin:6px 0 0">At day '+doc+', a good pond averages about '+fmt(exp,1)+' g. Yours is '+fmt(w,1)+' g. '+adv+'</p></div>';
+}
+
+var rh='<tr><th>Species</th><th>Seed per sq.m</th><th>Temp °C</th><th>pH</th><th>Oxygen mg/L</th><th>Salinity ppt</th><th>Harvest size and time</th></tr>';
+Object.keys(S).forEach(function(k){var s=S[k];rh+='<tr><td>'+s.n+'</td><td>'+s.d[0]+' to '+s.d[1]+'</td><td>'+s.t[0]+' to '+s.t[1]+'</td><td>'+s.ph[0]+' to '+s.ph[1]+'</td><td>above '+s.o+'</td><td>'+s.s[0]+' to '+s.s[1]+'</td><td>'+s.h+' g in about '+s.c+' days</td></tr>'});
+$("ref").innerHTML=rh;
+var fh='<tr><th>Group</th><th>Weight</th><th>Feed per day</th></tr>';
+var names={fish:"Fish (tilapia, carp, pangasius)",shrimp:"Shrimp (vannamei, tiger)",prawn:"Freshwater prawn"};
+Object.keys(F).forEach(function(k){var prev=0;F[k].forEach(function(r){var lab=r[0]>1e8?"above "+prev+" g":(prev?prev+" to "+r[0]+" g":"up to "+r[0]+" g");fh+='<tr><td>'+names[k]+'</td><td>'+lab+'</td><td>'+r[1]+'% of body weight</td></tr>';prev=r[0]})});
+$("feedref").innerHTML=fh;
+document.querySelectorAll("input,select").forEach(function(e){e.addEventListener("input",calc);e.addEventListener("change",calc)});
+calc();
+</script>
+</body>
+</html>
